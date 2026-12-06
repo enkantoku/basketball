@@ -623,23 +623,20 @@ function renderSettings(){
     const rest = restOf(t);
 
     /* 人数 */
-    const countNote = small
-      ? `「＋」を押すと ${t.count+1}番 を追加します。5人より少なくはできません。`
-      : `「＋」を押すと ${t.count+1}番 を追加します。「−」を押すと ${t.count}番 がいなくなります。`
-        + (t.started ? "" : "試合が始まるまでは、番号の小さい人から順に休みに入るよう並べ直します。");
+    const countNote = `「＋」を押すと ${t.count+1}番 を追加します。`
+      + (small ? "5人より少なくはできないので「−」は押せません。"
+               : `「−」を押すと ${t.count}番 がいなくなります。`)
+      + (t.started ? "" : "試合が始まるまでは、番号の小さい人から順に休みに入るよう並べ直します。");
 
-    /* 休みの先頭の番号 */
-    const startField = small
-      ? `<div class="stepper"><div class="count">—</div></div>
-         <div class="preview">5人ぜんいんがコートに出ています　<b>${court.join(" ")||"—"}</b></div>
-         <p class="note">6人以上になると、ここで休みの先頭を調整できるようになります。</p>`
-      : `<div class="stepper">
-           <button class="step-btn" id="sPrev">−</button>
-           <div class="count">${rest[0]}<small>番から</small></div>
-           <button class="step-btn" id="sNext">＋</button>
+    /* 休みの先頭の番号。5人のときは押せないだけで、欄の形は変えない
+       （形が変わると、人数を足した瞬間に下のボタンの位置が動いてしまう） */
+    const startField = `<div class="stepper">
+           <button class="step-btn" id="sPrev" ${small?"disabled":""}>−</button>
+           <div class="count">${small?"—":`${rest[0]}<small>番から</small>`}</div>
+           <button class="step-btn" id="sNext" ${small?"disabled":""}>＋</button>
          </div>
          <div class="preview">休み　<b>${rest.join(" ")||"なし"}</b><br>コート　<b>${court.join(" ")||"—"}</b></div>
-         <button class="alignbtn" id="restOne" ${t.startIdx===t.count-COURT?"disabled":""}>休みを1番からにする　→ ${rest.length} 人（1〜${t.count-COURT}番）が休み</button>
+         <button class="alignbtn" id="restOne" ${small||t.startIdx===t.count-COURT?"disabled":""}>${small?"6人以上になると調整できます":`休みを1番からにする　→ ${rest.length} 人（1〜${t.count-COURT}番）が休み`}</button>
          ${isWaiting?`<p class="note caution">このチームは待機中です。ここを動かすと、次に出るときのコートが変わります。</p>`:""}
          <p class="note">普段は触りません。交代を押すたびに自動で進み、ここには現在の状態が出ているだけです。実際とズレたときだけ直してください。</p>`;
 
